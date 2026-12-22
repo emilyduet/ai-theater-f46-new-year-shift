@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小店排班助理</title>
+<html lang="zh-Hant"><head>
+<!-- EmilyDuet:start -->
+<!--
+  小店排班助理
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://github.com/emilyduet/ai-theater-f46-new-year-shift
+  專案：https://github.com/emilyduet/ai-theater-f46-new-year-shift
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://github.com/emilyduet/ai-theater-f46-new-year-shift"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "小店排班助理", "url": "https://github.com/emilyduet/ai-theater-f46-new-year-shift", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-theater-f46-new-year-shift"}</script>
+<!-- EmilyDuet:end -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小店排班助理</title>
 <style>
 :root{--bg:#f6f1e9;--ink:#2b2420;--muted:#7a6e64;--card:#fffdf9;--line:#e6dccf;--accent:#c8642c;--ok:#2f7d4f;--bad:#b3261e;--human:#f3d9a4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
@@ -43,4 +55,10 @@ function draw(r){last=r;const m={};r.shifts.forEach(x=>m[x.day+x.shift]=x);$("#o
  $("#tries").innerHTML=r.attempts.map((a,i)=>`<div class="${a.errors.length?"no":"yes"}">第 ${i+1} 次：${a.errors.length?a.errors.length+" 個錯，退回重排<br>"+a.errors.map(esc).join("<br>"):"通過"}</div>`).join("")}
 $("#save").onclick=()=>{const m={};last.shifts.forEach(x=>m[x.day+x.shift]=x.who);const t="\ufeff班別,"+last.days.join(",")+"\n"+last.shift_names.map(s=>s+","+last.days.map(d=>m[d+s]||"").join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="班表.csv";a.click()};
 fetch("/api/config").then(r=>r.json()).then(c=>$("#brain").textContent=c.brain==="mock"?"沒有 AI（程式硬算）":c.brain);fetch("/api/example").then(r=>r.text()).then(show);
-</script></body></html>
+</script><!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='github.com'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://github.com/emilyduet/ai-theater-f46-new-year-shift'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://github.com/emilyduet/ai-theater-f46-new-year-shift\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body></html>

@@ -13,6 +13,7 @@
 |---|---|
 | 🎬 這位員工的故事 | AI 劇場 F46《除夕班》 https://youtu.be/9jJay-0J1bM |
 | 📱 1 分鐘看它會做什麼 | Short https://youtu.be/D1uZvZK1ZCg |
+| 🧪 實測和 3 步驟用法 | Short https://youtu.be/MCVs8Z79M6I |
 | ▶️ AI 劇場播放清單 | https://www.youtube.com/playlist?list=PLHfrjDVEc8Ts |
 | 🗂 全部數位員工 | https://github.com/emilyduet/ai-theater-agents |
 
@@ -154,4 +155,6 @@ docs/             README 截圖
 - **Concept Skill only.** For custom development (your own handbook, systems and rules), email **iii.emily.duet@gmail.com**.
 - Limitations: sample handbook (not an official procedure), simple keyword retrieval, keyword-based hand-off, answers only (no actions), localhost only, no auth.
 
-MIT License © 2026 EmilyDuet
+授權：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。可以分享和修改，請標示 EmilyDuet 並附上原版連結；不可以商業使用。
+
+Licensed under CC BY-NC 4.0 © 2026 EmilyDuet

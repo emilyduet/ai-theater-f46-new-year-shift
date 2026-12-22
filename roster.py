@@ -1,3 +1,4 @@
+# EmilyDuet｜https://github.com/emilyduet/ai-theater-f46-new-year-shift｜CC BY-NC 4.0，分享請標示出處、不可商用
 """排班：AI 排、程式檢查、有錯就把錯誤丟回去重排。 / AI drafts the roster, plain code checks it, errors go back for a retry.
 
     python roster.py examples/new-year.csv --brain claude      # 在終端機排一次
