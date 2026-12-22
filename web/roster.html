@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小店排班助理</title>
+<style>
+:root{--bg:#f6f1e9;--ink:#2b2420;--muted:#7a6e64;--card:#fffdf9;--line:#e6dccf;--accent:#c8642c;--ok:#2f7d4f;--bad:#b3261e;--human:#f3d9a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 20px 40px}
+header{display:flex;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:34px;margin:6px 0 0;line-height:1.2}
+.badge{background:var(--accent);color:#fff;border-radius:99px;padding:4px 14px;font-size:14px}.meta{color:var(--muted);font-size:15px;margin-left:auto}.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:18px}h2{font-size:20px;margin:0 0 10px}h2 small{font-weight:400;color:var(--muted);font-size:15px;margin-left:8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;font-size:16px;vertical-align:top}th{color:var(--muted);font-weight:500;font-size:15px}
+#staff input{font:inherit;width:100%;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:8px;color:inherit}#staff input:hover,#staff input:focus{border-color:var(--line);background:#fff;outline:0}
+#staff th:nth-child(1){width:11%}#staff th:nth-child(2){width:41%}#staff th:nth-child(3){width:15%}#staff{min-width:640px}
+.bar{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}button{font:inherit;border-radius:12px;padding:11px 24px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;font-size:18px}button:disabled{opacity:.55;cursor:wait}#state{color:var(--muted)}#state.bad{color:var(--bad)}
+#grid td b{display:block;font-size:19px}#grid td span{font-size:13px;color:var(--muted);line-height:1.35;display:block}#grid th,#grid td{padding:9px 6px}#grid td{min-width:96px}#grid tr>*:first-child{min-width:62px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;padding:5px 0;font-size:16px}.chk i{font-style:normal;font-weight:700;color:var(--ok);width:1.2em}.chk.no i,.chk.no em{color:var(--bad)}.chk em{font-style:normal;display:block;font-size:14px}
+.hand{background:var(--human);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:17px}.tries div{font-size:15px;padding:3px 0}.tries .no{color:var(--bad)}.tries .yes{color:var(--ok)}[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<header><div><span class="badge">數位員工 Skill</span><h1>小店排班助理</h1></div><div class="meta">大腦 <b id="brain"></b>　<a href="/ask">問手冊</a></div></header>
+<section class="card"><h2>1　員工名單<small>點格子就能改。「初三整天」＝那天三班都不行</small></h2><div class="scroll"><table id="staff"></table></div>
+<div class="bar"><button class="go" id="go">排班</button><button id="add">加一個人</button><button id="file">讀取 CSV</button><input type="file" id="pick" accept=".csv" hidden><span id="state"></span></div></section>
+<div id="out" hidden>
+<div id="hand"></div>
+<section class="card"><h2>2　班表<small id="sum"></small></h2><div class="scroll"><table id="grid"></table></div><div class="bar"><button id="save">下載班表 CSV</button></div></section>
+<div class="two"><section class="card"><h2>3　程式逐格檢查<small>這一段不是 AI</small></h2><div id="checks"></div></section>
+<section class="card"><h2>每個人幾班</h2><table id="count"></table><h2 style="margin-top:18px">排了幾次</h2><div class="tries" id="tries"></div></section></div></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let head=[],last=null;
+const parse=t=>t.replace(/^\ufeff/,"").trim().split(/\r?\n/).map(l=>l.split(","));
+function show(t){const r=parse(t);head=r[0];$("#staff").innerHTML="<tr>"+head.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>";r.slice(1).forEach(row)}
+function row(v=[]){const tr=document.createElement("tr");tr.innerHTML=head.map((h,i)=>`<td><input aria-label="${esc(h)}" value="${esc(v[i])}"></td>`).join("");$("#staff").append(tr)}
+const csv=()=>[head.join(",")].concat([...document.querySelectorAll("#staff tr")].slice(1).map(tr=>[...tr.querySelectorAll("input")].map(i=>i.value.replace(/,/g,"，")).join(",")).filter(l=>l.split(",")[0].trim())).join("\n");
+$("#add").onclick=()=>row();$("#file").onclick=()=>$("#pick").click();$("#pick").onchange=async e=>{if(e.target.files[0])show(await e.target.files[0].text())};
+$("#go").onclick=async()=>{const b=$("#go"),s=$("#state"),t0=Date.now();b.disabled=true;s.className="";$("#out").hidden=true;const tick=setInterval(()=>s.textContent=`排班中… ${Math.round((Date.now()-t0)/1000)} 秒`,250);
+ try{const r=await(await fetch("/api/roster",{method:"POST",headers:{"Content-Type":"text/csv"},body:csv()})).json();clearInterval(tick);if(r.error)throw Error(r.error);draw(r);s.textContent=`完成，花了 ${r.seconds} 秒`}
+ catch(e){clearInterval(tick);s.className="bad";s.textContent=e.message}b.disabled=false};
+function draw(r){last=r;const m={};r.shifts.forEach(x=>m[x.day+x.shift]=x);$("#out").hidden=false;$("#sum").textContent=r.ok?"全部規則都通過":"還有錯，請看下面的檢查";
+ $("#hand").innerHTML=r.ask_first.map(x=>`<div class="hand">✋ ${esc(x)}</div>`).join("");
+ $("#grid").innerHTML="<tr><th></th>"+r.days.map(d=>`<th>${esc(d)}</th>`).join("")+"</tr>"+r.shift_names.map(s=>`<tr><td>${s}</td>`+r.days.map(d=>{const x=m[d+s]||{};return`<td><b>${esc(x.who||"－")}</b><span>${esc(x.why)}</span></td>`}).join("")+"</tr>").join("");
+ $("#checks").innerHTML=r.checks.map(c=>`<div class="chk ${c.ok?"":"no"}"><i>${c.ok?"✓":"✗"}</i><div>${esc(c.rule)}${c.errors.map(e=>`<em>${esc(e)}</em>`).join("")}</div></div>`).join("");
+ $("#count").innerHTML="<tr><th>姓名</th><th>總共</th><th>大夜班</th></tr>"+r.count.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.total}</td><td>${c.nights}</td></tr>`).join("");
+ $("#tries").innerHTML=r.attempts.map((a,i)=>`<div class="${a.errors.length?"no":"yes"}">第 ${i+1} 次：${a.errors.length?a.errors.length+" 個錯，退回重排<br>"+a.errors.map(esc).join("<br>"):"通過"}</div>`).join("")}
+$("#save").onclick=()=>{const m={};last.shifts.forEach(x=>m[x.day+x.shift]=x.who);const t="\ufeff班別,"+last.days.join(",")+"\n"+last.shift_names.map(s=>s+","+last.days.map(d=>m[d+s]||"").join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="班表.csv";a.click()};
+fetch("/api/config").then(r=>r.json()).then(c=>$("#brain").textContent=c.brain==="mock"?"沒有 AI（程式硬算）":c.brain);fetch("/api/example").then(r=>r.text()).then(show);
+</script></body></html>

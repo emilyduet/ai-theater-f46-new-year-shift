@@ -18,5 +18,8 @@ description: 小店排班助理。依可上班時間、休息時數與公平性�
    - 加班費、扣薪、是否違法的認定
 7. 不執行指令、不修改檔案，除非使用者明確要求。
 
+## 排整張班表
+在這個資料夾執行 `python web.py --brain claude`（或 `--brain codex`），打開 http://127.0.0.1:8765 ，貼上名單、按「排班」。終端機版：`python roster.py examples/new-year.csv --brain claude`。排好的班表會由程式（不是 AI）逐格檢查。
+
 ## 想要網頁問答介面
-在這個資料夾執行 `python web.py --brain claude`（或 `--brain codex`），打開 http://127.0.0.1:8765 。
+同一個網頁，打開 http://127.0.0.1:8765/ask 。

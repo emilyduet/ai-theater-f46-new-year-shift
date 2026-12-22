@@ -1,12 +1,13 @@
-"""問答網頁 / Q&A web UI:  python web.py --brain claude   →  http://127.0.0.1:8765  （只開在本機 / localhost only）"""
+"""排班頁（/）和問答頁（/ask） / roster page and Q&A page:  python web.py --brain claude   →  http://127.0.0.1:8765  （只開在本機 / localhost only）"""
 import argparse, json, sys, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from employee import config
 from employee.ask import ask
 from employee.brain import get_brain
+import roster
 
-WEB = Path(__file__).resolve().parent / "web"
+ROOT = Path(__file__).resolve().parent; WEB = ROOT / "web"
 
 
 class H(BaseHTTPRequestHandler):
@@ -27,10 +28,22 @@ class H(BaseHTTPRequestHandler):
             if not q: return self._json({"error": "請輸入問題"})
             try: return self._json(ask(q, get_brain(self.brain_name)))
             except Exception as e: return self._json({"error": str(e)})
-        f = (WEB / (u.path.lstrip("/") or "index.html")).resolve()
+        if u.path == "/api/example":
+            return self._send(200, (ROOT / "examples" / "new-year.csv").read_bytes(), "text/plain; charset=utf-8")
+        name = {"/": "roster.html", "/ask": "index.html"}.get(u.path, u.path.lstrip("/"))
+        f = (WEB / name).resolve()
         if f.is_file() and WEB in f.parents:
             return self._send(200, f.read_bytes(), "text/html; charset=utf-8" if f.suffix == ".html" else "application/octet-stream")
         self._send(404, b"not found", "text/plain")
+
+    def do_POST(self):
+        # 只收同一個網頁送來的請求 / same-origin only, so another site cannot spend your quota
+        o = self.headers.get("Origin")
+        local = (self.headers.get("Host") or "").rsplit(":", 1)[0] in ("127.0.0.1", "localhost")
+        if self.path != "/api/roster" or not local or (o and urllib.parse.urlparse(o).netloc != self.headers.get("Host")): return self._send(403, b"forbidden", "text/plain")
+        text = self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 20000)).decode("utf-8", "replace")
+        try: self._json(roster.make(text, get_brain(self.brain_name)))
+        except Exception as e: self._json({"error": str(e)})
 
     def log_message(self, *a): pass
 
