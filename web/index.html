@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數位員工</title>
+<style>
+:root{--bg:#f6f1e9;--ink:#2b2420;--muted:#7a6e64;--card:#fffdf9;--line:#e6dccf;--accent:#c8642c;--human:#f3d9a4}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:28px 24px 12px;max-width:860px;width:100%;margin:0 auto}
+.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:4px 14px;font-size:14px}
+h1{font-size:clamp(26px,4.5vw,38px);margin:10px 0 4px}
+header p{color:var(--muted);margin:0;line-height:1.6}
+.meta{margin-top:8px;font-size:13px;color:var(--muted)}.meta b{color:var(--ink)}
+main{flex:1;overflow:auto;max-width:860px;width:100%;margin:0 auto;padding:12px 24px}
+.msg{margin:14px 0;display:flex}.msg.me{justify-content:flex-end}
+.bub{max-width:82%;padding:14px 18px;border-radius:18px;line-height:1.75;white-space:pre-wrap;animation:in .3s}
+.me .bub{background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.ai .bub{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.hand{margin-top:10px;background:var(--human);border-radius:12px;padding:8px 12px;font-size:14px}
+.src{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.src span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted);background:#faf6f0;cursor:help}
+.typing{color:var(--muted)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+footer{max-width:860px;width:100%;margin:0 auto;padding:12px 24px 24px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chips button:hover{border-color:var(--accent)}
+form{display:flex;gap:10px}
+input{flex:1;font:inherit;font-size:17px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:#fff}
+input:focus{outline:2px solid var(--accent)}
+form button{font:inherit;font-size:17px;padding:0 24px;border:0;border-radius:14px;background:var(--accent);color:#fff;cursor:pointer}
+.film{font-size:13px;color:var(--muted);margin-top:12px}.film a{color:var(--accent)}
+</style></head><body>
+<header><span class="badge">數位員工 Skill</span><h1 id="role"></h1><p id="intro"></p>
+<div class="meta">大腦 <b id="brain"></b>・知識庫 <b>knowledge/</b>・規則寫死在程式，做不到的一定交給人</div></header>
+<main id="log"></main>
+<footer><div class="chips" id="chips"></div>
+<form id="f"><input id="q" placeholder="問它工作上的事…" autocomplete="off"><button>送出</button></form>
+<div class="film" id="film"></div></footer>
+<script>
+const $=s=>document.querySelector(s),log=$("#log"),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function add(cls,html){const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=`<div class="bub">${html}</div>`;log.append(d);log.scrollTop=1e9;return d}
+async function send(q){if(!q)return;add("me",esc(q));$("#q").value="";const t=add("ai",'<span class="typing">翻手冊中…</span>');
+ const r=await (await fetch("/api/ask?q="+encodeURIComponent(q))).json();
+ if(r.error){t.querySelector(".bub").innerHTML="⚠ "+esc(r.error);return}
+ let h=esc(r.answer).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");if(r.handoff)h+=`<div class="hand">✋ 這件交給人：${esc(r.handoff)}</div>`;
+ if(r.sources.length)h+='<div class="src">'+r.sources.map(s=>`<span title="${esc(s.text)}">[${s.n}] ${esc(s.title)}</span>`).join("")+"</div>";
+ t.querySelector(".bub").innerHTML=h}
+$("#f").onsubmit=e=>{e.preventDefault();send($("#q").value.trim())};
+fetch("/api/config").then(r=>r.json()).then(c=>{document.title=c.role;$("#role").textContent=c.role;$("#intro").textContent=c.tagline;$("#brain").textContent=c.brain;
+ $("#film").innerHTML=`這位員工的故事：<a href="https://youtu.be/${c.yt}" target="_blank">AI 劇場 ${c.ep}《${c.film}》</a>`;
+ for(const q of c.examples){const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>send(q);$("#chips").append(b)}
+ add("ai",esc(c.greeting));const p=new URLSearchParams(location.search).get("q");if(p)send(p)});
+</script></body></html>
