@@ -38,6 +38,9 @@ git clone https://github.com/emilyduet/ai-theater-f46-new-year-shift.git
 cd ai-theater-f46-new-year-shift
 python web.py --brain claude      # 用 Codex：--brain codex
 ```
+執行後會看到這個畫面（從這個 GitHub 重新下載一次，實際拍的）：
+![安裝與啟動](docs/tested/0-install.png)
+
 1. 打開 http://127.0.0.1:8765
 2. 把名單改成你的人。「不能上的班」寫成 `除夕晚班` 或 `初三整天`，用 `、` 隔開；也可以按「讀取 CSV」，格式看 [examples/new-year.csv](examples/new-year.csv)
 3. 按「排班」，看完檢查結果，再按「下載班表 CSV」
