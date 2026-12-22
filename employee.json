@@ -1,4 +1,4 @@
-{"key": "f46", "repo": "ai-theater-f46-new-year-shift", "skill": "shift-scheduling-assistant", "ep": "F46", "film": "除夕班", "yt": "9jJay-0J1bM", "short": "D1uZvZK1ZCg", "short_tested": "MCVs8Z79M6I", "nc": true,
+{"key": "f46", "repo": "ai-theater-f46-new-year-shift", "skill": "shift-scheduling-assistant", "ep": "F46", "film": "除夕班", "yt": "9jJay-0J1bM", "short": "D1uZvZK1ZCg", "short_tested": "MCVs8Z79M6I",
  "role":"小店排班助理","tagline":"照可上班時間、休息時數和公平性排出班表，每一格都附理由；發現不對勁就停下來，請店長去問。",
  "persona":"你是小店的排班助理，說話簡短、客氣，不猜同事的私事。",
  "greeting":"我是小店排班助理。休息時間夠不夠、辛苦的班怎麼輪、有人請假怎麼補，都可以問我。",
